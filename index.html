@@ -23,7 +23,7 @@
   <div id="info">
     <h1>Poincaré Homology Sphere</h1>
     Observer floats at the center of a dodecahedron. The edges form frames. Each face shows a 36°-twisted tetrahedron (the rotated self-view).<br>
-    <strong>Controls:</strong> drag to look around, pinch/scroll to zoom, <kbd>R</kbd> to reset. Hide this panel with the button.<br>
+    <strong>Controls:</strong> drag to look around freely, pinch/scroll to zoom, <kbd>R</kbd> to reset. Hide this panel with the button.<br>
     Static geometry version — no live portals.
   </div>
   <div id="status">Loading…</div>
@@ -145,9 +145,8 @@
         if (!isDragging) return;
         const dx = e.clientX - prevX;
         const dy = e.clientY - prevY;
-        camera.rotation.y -= dx * 0.004;
-        camera.rotation.x -= dy * 0.004;
-        camera.rotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camera.rotation.x));
+        camera.rotation.y -= dx * 0.005;
+        camera.rotation.x -= dy * 0.005;
         prevX = e.clientX; prevY = e.clientY;
       });
       window.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') { camera.rotation.set(0,0,0); camera.fov = 50; camera.updateProjectionMatrix(); } });
@@ -161,7 +160,7 @@
       }
 
       animate();
-      setStatus('Ready — drag to look around. Tetrahedrons rotate around their face normals (opposing faces opposite directions).');
+      setStatus('Ready — drag to look freely in all directions. Tetrahedrons rotate around their face normals.');
 
       const infoEl = document.getElementById('info');
       const toggleBtn = document.getElementById('toggle');
