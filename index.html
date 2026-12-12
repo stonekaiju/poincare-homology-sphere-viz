@@ -53,14 +53,14 @@
       scene.add(dirLight);
 
       const tetra = new THREE.Mesh(
-        new THREE.TetrahedronGeometry(0.4, 0),
+        new THREE.TetrahedronGeometry(0.55, 0),
         new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.25, metalness: 0.15, flatShading: true })
       );
       const corner = new THREE.Mesh(
-        new THREE.SphereGeometry(0.07, 10, 8),
+        new THREE.SphereGeometry(0.08, 10, 8),
         new THREE.MeshStandardMaterial({ color: 0xff2244 })
       );
-      corner.position.set(0.18, 0.15, 0.12);
+      corner.position.set(0.22, 0.18, 0.15);
       const selfGroup = new THREE.Group();
       selfGroup.add(tetra, corner);
       selfGroup.visible = false;
@@ -155,7 +155,7 @@
         portalGeo.computeVertexNormals();
 
         const rt = new THREE.WebGLRenderTarget(512, 512);
-        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.75 });
+        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
         const mesh = new THREE.Mesh(portalGeo, mat);
         scene.add(mesh);
 
@@ -215,7 +215,10 @@
           if (portal.opposite < 0) return;
           const cam = portalCams[i];
           cam.position.set(0, 0, 0);
-          cam.quaternion.copy(camera.quaternion);
+          const lookDir = portal.normal.clone().negate();
+          const up = new THREE.Vector3(0, 1, 0);
+          if (Math.abs(lookDir.dot(up)) > 0.9) up.set(1, 0, 0);
+          cam.lookAt(lookDir);
           const twist = new THREE.Quaternion().setFromAxisAngle(portal.normal, -Math.PI / 5);
           cam.quaternion.premultiply(twist);
           cam.updateMatrixWorld();
