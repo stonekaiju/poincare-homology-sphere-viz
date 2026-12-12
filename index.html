@@ -74,17 +74,13 @@
       const wire = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x6688aa, transparent: true, opacity: 0.6 }));
       scene.add(wire);
 
+      // Build face groups (handles both indexed and non-indexed geometry)
       const pos = dodecaGeo.attributes.position;
       const index = dodecaGeo.index;
       const faceGroups = [];
 
-      for (let i = 0; i < index.count; i += 3) {
-        const a = index.getX(i), b = index.getX(i+1), c = index.getX(i+2);
-        const va = new THREE.Vector3().fromBufferAttribute(pos, a);
-        const vb = new THREE.Vector3().fromBufferAttribute(pos, b);
-        const vc = new THREE.Vector3().fromBufferAttribute(pos, c);
+      const processTriangle = (va, vb, vc) => {
         const n = new THREE.Vector3().crossVectors(vb.clone().sub(va), vc.clone().sub(va)).normalize();
-
         let found = false;
         for (const g of faceGroups) {
           if (g.normal.dot(n) > 0.999) {
@@ -95,6 +91,26 @@
         }
         if (!found) {
           faceGroups.push({ normal: n.clone(), vertices: [va, vb, vc] });
+        }
+      };
+
+      if (index) {
+        for (let i = 0; i < index.count; i += 3) {
+          const a = index.getX(i), b = index.getX(i+1), c = index.getX(i+2);
+          processTriangle(
+            new THREE.Vector3().fromBufferAttribute(pos, a),
+            new THREE.Vector3().fromBufferAttribute(pos, b),
+            new THREE.Vector3().fromBufferAttribute(pos, c)
+          );
+        }
+      } else {
+        // Non-indexed: every 3 consecutive vertices form a triangle
+        for (let i = 0; i < pos.count; i += 3) {
+          processTriangle(
+            new THREE.Vector3().fromBufferAttribute(pos, i),
+            new THREE.Vector3().fromBufferAttribute(pos, i+1),
+            new THREE.Vector3().fromBufferAttribute(pos, i+2)
+          );
         }
       }
 
