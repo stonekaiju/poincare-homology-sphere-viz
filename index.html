@@ -170,7 +170,6 @@
 
       const portalCams = portals.map(() => new THREE.PerspectiveCamera(75, 1, 0.01, 100));
 
-      // Zoom (mouse wheel + pinch)
       function onWheel(e) {
         e.preventDefault();
         camera.fov = Math.max(30, Math.min(120, camera.fov + e.deltaY * 0.05));
