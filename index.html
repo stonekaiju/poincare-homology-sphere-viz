@@ -89,7 +89,9 @@
       const faceColors = [0xff4466, 0x44ff88, 0x4488ff, 0xffaa44];
       const materials = faceColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.1, flatShading: true }));
 
-      faceNormals.forEach(normal => {
+      const tetraGroups = [];
+
+      faceNormals.forEach((normal, idx) => {
         const geo = new THREE.TetrahedronGeometry(0.32, 0);
         for (let f = 0; f < 4; f++) geo.addGroup(f * 3, 3, f);
         const tetra = new THREE.Mesh(geo, materials);
@@ -104,6 +106,7 @@
         group.quaternion.premultiply(twist);
 
         scene.add(group);
+        tetraGroups.push({ group, normal, dir: (idx % 2 === 0) ? 1 : -1 });
       });
 
       function onWheel(e) {
@@ -151,11 +154,14 @@
 
       function animate() {
         requestAnimationFrame(animate);
+        tetraGroups.forEach(tg => {
+          tg.group.rotateOnAxis(tg.normal, tg.dir * 0.008);
+        });
         renderer.render(scene, camera);
       }
 
       animate();
-      setStatus('Ready — drag to look around. Each face shows a 36° twisted tetrahedron with colored faces.');
+      setStatus('Ready — drag to look around. Tetrahedrons rotate around their face normals (opposing faces opposite directions).');
 
       const infoEl = document.getElementById('info');
       const toggleBtn = document.getElementById('toggle');
