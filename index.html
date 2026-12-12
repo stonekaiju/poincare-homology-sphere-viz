@@ -9,7 +9,7 @@
     #info {
       position: absolute; top: 10px; left: 10px; max-width: 380px;
       background: rgba(0,0,0,0.75); padding: 12px 16px; border-radius: 8px;
-      font-size: 13px; line-height: 1.45; z-index: 10; transition: opacity 0.2s;
+      font-size: 13px; line-height: 1.45; z-index: 10;
     }
     #info.minimized { display: none; }
     #info h1 { margin: 0 0 6px 0; font-size: 16px; color: #a0e0ff; }
@@ -53,14 +53,14 @@
       scene.add(dirLight);
 
       const tetra = new THREE.Mesh(
-        new THREE.TetrahedronGeometry(0.7, 0),
-        new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.25, metalness: 0.15, flatShading: true })
+        new THREE.TetrahedronGeometry(0.9, 0),
+        new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.2, metalness: 0.1, flatShading: true })
       );
       const corner = new THREE.Mesh(
-        new THREE.SphereGeometry(0.09, 10, 8),
+        new THREE.SphereGeometry(0.1, 10, 8),
         new THREE.MeshStandardMaterial({ color: 0xff2244 })
       );
-      corner.position.set(0.28, 0.22, 0.18);
+      corner.position.set(0.35, 0.28, 0.22);
       const selfGroup = new THREE.Group();
       selfGroup.add(tetra, corner);
       selfGroup.visible = false;
@@ -155,7 +155,7 @@
         portalGeo.computeVertexNormals();
 
         const rt = new THREE.WebGLRenderTarget(512, 512);
-        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide });
         const mesh = new THREE.Mesh(portalGeo, mat);
         scene.add(mesh);
 
@@ -165,7 +165,7 @@
         portals.push({ mesh, opposite, normal: face.normal.clone(), rt });
       });
 
-      const portalCams = portals.map(() => new THREE.PerspectiveCamera(45, 1, 0.01, 100));
+      const portalCams = portals.map(() => new THREE.PerspectiveCamera(40, 1, 0.01, 100));
 
       function onWheel(e) {
         e.preventDefault();
@@ -214,10 +214,8 @@
         portals.forEach((portal, i) => {
           if (portal.opposite < 0) return;
           const cam = portalCams[i];
-          cam.position.copy(portal.normal).multiplyScalar(1.1);
+          cam.position.copy(portal.normal).multiplyScalar(0.85);
           cam.lookAt(0, 0, 0);
-          const twist = new THREE.Quaternion().setFromAxisAngle(portal.normal, -Math.PI / 5);
-          cam.quaternion.premultiply(twist);
           cam.updateMatrixWorld();
         });
       }
