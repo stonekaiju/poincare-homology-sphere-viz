@@ -7,21 +7,24 @@
   <style>
     body { margin: 0; overflow: hidden; background: #0a0a12; color: #eee; font-family: system-ui, sans-serif; }
     #info {
-      position: absolute; top: 10px; left: 10px; max-width: 420px;
+      position: absolute; top: 10px; left: 10px; max-width: 380px;
       background: rgba(0,0,0,0.75); padding: 12px 16px; border-radius: 8px;
-      font-size: 13px; line-height: 1.45; pointer-events: none; z-index: 10;
+      font-size: 13px; line-height: 1.45; z-index: 10; transition: opacity 0.2s;
     }
+    #info.minimized { opacity: 0.15; pointer-events: none; }
     #info h1 { margin: 0 0 6px 0; font-size: 16px; color: #a0e0ff; }
+    #toggle { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: #a0e0ff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; z-index: 11; font-size: 12px; }
     #status { position: absolute; bottom: 10px; left: 10px; color: #aaa; font-size: 12px; pointer-events: none; z-index: 10; }
     canvas { display: block; }
   </style>
 </head>
 <body>
+  <button id="toggle">Hide info</button>
   <div id="info">
     <h1>Poincaré Homology Sphere</h1>
-    Observer floats at the center of a dodecahedron. The edges of each pentagonal face form a frame. Looking through any frame shows the central tetrahedron twisted by 36°.<br>
-    <strong>Controls:</strong> drag to look, pinch/scroll to zoom, <kbd>R</kbd> to reset.<br>
-    The central object is a tetrahedron (with a small red marker so the twist is visible).
+    Observer floats at the center of a dodecahedron (you are the observer). The edges of each pentagonal face form a frame. Looking through any frame shows the tetrahedron (your twisted self) rotated by 36°.<br>
+    <strong>Controls:</strong> drag to look, pinch/scroll to zoom, <kbd>R</kbd> to reset. Use the button to hide this panel.<br>
+    The tetrahedron appears only inside the faces.
   </div>
   <div id="status">Loading…</div>
 
@@ -50,16 +53,17 @@
       scene.add(dirLight);
 
       const tetra = new THREE.Mesh(
-        new THREE.TetrahedronGeometry(0.35, 0),
-        new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.3, metalness: 0.1 })
+        new THREE.TetrahedronGeometry(0.4, 0),
+        new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.25, metalness: 0.15, flatShading: true })
       );
-      const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.06, 12, 8),
-        new THREE.MeshStandardMaterial({ color: 0xff3366 })
+      const corner = new THREE.Mesh(
+        new THREE.SphereGeometry(0.07, 10, 8),
+        new THREE.MeshStandardMaterial({ color: 0xff2244 })
       );
-      marker.position.set(0.15, 0.12, 0.1);
+      corner.position.set(0.18, 0.15, 0.12);
       const selfGroup = new THREE.Group();
-      selfGroup.add(tetra, marker);
+      selfGroup.add(tetra, corner);
+      selfGroup.visible = false;
       scene.add(selfGroup);
 
       const dodecaGeo = new THREE.DodecahedronGeometry(2.2, 0);
@@ -151,7 +155,7 @@
         portalGeo.computeVertexNormals();
 
         const rt = new THREE.WebGLRenderTarget(512, 512);
-        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.75 });
         const mesh = new THREE.Mesh(portalGeo, mat);
         scene.add(mesh);
 
@@ -226,6 +230,7 @@
           if (portal.opposite < 0) return;
           portals.forEach(p => p.mesh.visible = false);
           wire.visible = false;
+          selfGroup.visible = true;
           renderer.setRenderTarget(portal.rt);
           renderer.clear();
           renderer.render(scene, portalCams[i]);
@@ -234,6 +239,7 @@
 
         portals.forEach(p => p.mesh.visible = true);
         wire.visible = true;
+        selfGroup.visible = false;
         renderer.setRenderTarget(null);
         renderer.clear();
         renderer.render(scene, camera);
@@ -241,6 +247,13 @@
 
       animate();
       setStatus('Ready — drag to look, pinch/scroll to zoom. Found ' + faceGroups.length + ' faces, ' + pairs.length + ' pairs.');
+
+      const infoEl = document.getElementById('info');
+      const toggleBtn = document.getElementById('toggle');
+      toggleBtn.addEventListener('click', () => {
+        infoEl.classList.toggle('minimized');
+        toggleBtn.textContent = infoEl.classList.contains('minimized') ? 'Show info' : 'Hide info';
+      });
 
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
