@@ -86,17 +86,18 @@
         }
       }
 
-      const tetraMat = new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.25, metalness: 0.1, flatShading: true });
-      const cornerMat = new THREE.MeshStandardMaterial({ color: 0xff2244 });
+      const faceColors = [0xff4466, 0x44ff88, 0x4488ff, 0xffaa44];
+      const materials = faceColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.1, flatShading: true }));
 
       faceNormals.forEach(normal => {
-        const group = new THREE.Group();
-        const tetra = new THREE.Mesh(new THREE.TetrahedronGeometry(0.55, 0), tetraMat);
-        const corner = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), cornerMat);
-        corner.position.set(0.22, 0.18, 0.14);
-        group.add(tetra, corner);
+        const geo = new THREE.TetrahedronGeometry(0.32, 0);
+        for (let f = 0; f < 4; f++) geo.addGroup(f * 3, 3, f);
+        const tetra = new THREE.Mesh(geo, materials);
 
-        group.position.copy(normal).multiplyScalar(1.35);
+        const group = new THREE.Group();
+        group.add(tetra);
+
+        group.position.copy(normal).multiplyScalar(1.5);
         group.lookAt(normal.clone().multiplyScalar(2));
 
         const twist = new THREE.Quaternion().setFromAxisAngle(normal, Math.PI / 5);
@@ -154,7 +155,7 @@
       }
 
       animate();
-      setStatus('Ready — drag to look around. Each face shows a 36° twisted tetrahedron. Press R to reset.');
+      setStatus('Ready — drag to look around. Each face shows a 36° twisted tetrahedron with colored faces.');
 
       const infoEl = document.getElementById('info');
       const toggleBtn = document.getElementById('toggle');
