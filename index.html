@@ -11,7 +11,7 @@
       background: rgba(0,0,0,0.75); padding: 12px 16px; border-radius: 8px;
       font-size: 13px; line-height: 1.45; z-index: 10; transition: opacity 0.2s;
     }
-    #info.minimized { opacity: 0.15; pointer-events: none; }
+    #info.minimized { display: none; }
     #info h1 { margin: 0 0 6px 0; font-size: 16px; color: #a0e0ff; }
     #toggle { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: #a0e0ff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; z-index: 11; font-size: 12px; }
     #status { position: absolute; bottom: 10px; left: 10px; color: #aaa; font-size: 12px; pointer-events: none; z-index: 10; }
@@ -39,7 +39,7 @@
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0a0a12);
 
-      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.01, 100);
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 100);
       camera.position.set(0, 0, 0);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -53,14 +53,14 @@
       scene.add(dirLight);
 
       const tetra = new THREE.Mesh(
-        new THREE.TetrahedronGeometry(0.55, 0),
+        new THREE.TetrahedronGeometry(0.7, 0),
         new THREE.MeshStandardMaterial({ color: 0x44aaff, roughness: 0.25, metalness: 0.15, flatShading: true })
       );
       const corner = new THREE.Mesh(
-        new THREE.SphereGeometry(0.08, 10, 8),
+        new THREE.SphereGeometry(0.09, 10, 8),
         new THREE.MeshStandardMaterial({ color: 0xff2244 })
       );
-      corner.position.set(0.22, 0.18, 0.15);
+      corner.position.set(0.28, 0.22, 0.18);
       const selfGroup = new THREE.Group();
       selfGroup.add(tetra, corner);
       selfGroup.visible = false;
@@ -155,7 +155,7 @@
         portalGeo.computeVertexNormals();
 
         const rt = new THREE.WebGLRenderTarget(512, 512);
-        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
         const mesh = new THREE.Mesh(portalGeo, mat);
         scene.add(mesh);
 
@@ -165,11 +165,11 @@
         portals.push({ mesh, opposite, normal: face.normal.clone(), rt });
       });
 
-      const portalCams = portals.map(() => new THREE.PerspectiveCamera(50, 1, 0.01, 100));
+      const portalCams = portals.map(() => new THREE.PerspectiveCamera(45, 1, 0.01, 100));
 
       function onWheel(e) {
         e.preventDefault();
-        camera.fov = Math.max(40, Math.min(100, camera.fov + e.deltaY * 0.03));
+        camera.fov = Math.max(35, Math.min(90, camera.fov + e.deltaY * 0.03));
         camera.updateProjectionMatrix();
       }
       renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
@@ -189,7 +189,7 @@
           const dy = e.touches[0].clientY - e.touches[1].clientY;
           const dist = Math.hypot(dx, dy);
           const delta = pinchStartDist - dist;
-          camera.fov = Math.max(40, Math.min(100, camera.fov + delta * 0.02));
+          camera.fov = Math.max(35, Math.min(90, camera.fov + delta * 0.02));
           camera.updateProjectionMatrix();
           pinchStartDist = dist;
         }
@@ -208,13 +208,13 @@
         camera.rotation.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, camera.rotation.x));
         prevX = e.clientX; prevY = e.clientY;
       });
-      window.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') { camera.rotation.set(0,0,0); camera.fov = 55; camera.updateProjectionMatrix(); } });
+      window.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') { camera.rotation.set(0,0,0); camera.fov = 45; camera.updateProjectionMatrix(); } });
 
       function updatePortalCams() {
         portals.forEach((portal, i) => {
           if (portal.opposite < 0) return;
           const cam = portalCams[i];
-          cam.position.copy(portal.normal).multiplyScalar(1.8);
+          cam.position.copy(portal.normal).multiplyScalar(1.1);
           cam.lookAt(0, 0, 0);
           const twist = new THREE.Quaternion().setFromAxisAngle(portal.normal, -Math.PI / 5);
           cam.quaternion.premultiply(twist);
